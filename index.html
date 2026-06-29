@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Heart Decrypt Landing</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #0b0b0b;
+            color: #ff69b4; /* Pink Terminal Text */
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        #decrypt-container {
+            text-align: center;
+            cursor: pointer;
+            padding: 20px;
+            transition: opacity 0.5s;
+        }
+
+        #heart-landing-wrapper {
+            display: none; /* Starts hidden */
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        /* Initial status lines (Pink) */
+        #terminal-text {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            text-shadow: 0 0 5px rgba(255, 105, 180, 0.5);
+            white-space: pre-line;
+            text-align: left;
+        }
+
+        /* Button to click - matches video layout */
+        .decrypt-btn {
+            background-color: #f63f7f; /* Matching Video Button Color */
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-family: 'Courier New', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(246, 63, 127, 0.7);
+            transition: transform 0.1s, box-shadow 0.3s;
+        }
+
+        .decrypt-btn:hover {
+            box-shadow: 0 0 20px rgba(246, 63, 127, 0.9);
+        }
+
+        .decrypt-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* The Heart Canvas itself */
+        .heart-canvas {
+            position: relative;
+            width: 500px;
+            height: 450px;
+            margin: 0 auto;
+        }
+
+        /* Individual "I Love You" units - matching video denseness/scaling */
+        .heart-text {
+            position: absolute;
+            font-size: 10px; /* Slightly smaller for density */
+            font-weight: bold;
+            color: #ff6b9d; /* Pink text color */
+            text-shadow: 0 0 8px rgba(255, 105, 180, 0.8);
+            opacity: 0;
+            transform: scale(0);
+            animation: popIn 1.3s forwards ease-out;
+        }
+
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="decrypt-container" onclick="startDecryption()">
+        <div id="terminal-text">[system] Initializing heart.PROTOCOL_v2.0...<br>[status] READY<br>> One encrypted package found for you.</div>
+        <button class="decrypt-btn">&lt; Decrypt Message &gt;</button>
+        <p style="font-size: 0.8rem; margin-top: 10px; opacity: 0.6;">(or just click anywhere)</p>
+    </div>
+
+    <div id="heart-landing-wrapper">
+        <div class="container">
+            <div id="terminal-text">[system] Decrypting message...<br>[status] OK</div>
+            <div class="heart-canvas" id="heartCanvas"></div>
+        </div>
+    </div>
+
+    <script>
+        const decryptContainer = document.getElementById('decrypt-container');
+        const heartWrapper = document.getElementById('heart-landing-wrapper');
+        const canvas = document.getElementById('heartCanvas');
+        const textToRepeat = "I Love You";
+
+        // Step 1: The Initial Click Event
+        function startDecryption() {
+            decryptContainer.style.opacity = '0';
+            
+            setTimeout(() => {
+                decryptContainer.style.display = 'none';
+                heartWrapper.style.display = 'flex';
+                heartWrapper.style.opacity = '1';
+                // Step 2: Start generating the heart shape after 1 second delay
+                setTimeout(generateHeartPoints, 1000);
+            }, 500); // Wait for fade-out
+        }
+        
+        // Step 3: Math formula for the dense, emoji-style heart
+        function generateHeartPoints() {
+            let count = 0;
+            // The formula is slightly adjusted for the squashed, denser look from the video
+            for (let t = 0; t < Math.PI * 2; t += 0.05) { // Increased density (smaller step)
+                let x = 16 * Math.pow(Math.sin(t), 3);
+                // Modified Y equation for the specific squashed shape
+                let y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                
+                // Scale (slightly wider, shorter than standard) and Map to canvas center
+                let posX = 250 + x * 13;
+                let posY = 190 - y * 11; // Reduced multiplier for vertically squashed look
+
+                setTimeout(() => {
+                    const span = document.createElement('span');
+                    span.className = 'heart-text';
+                    span.innerText = textToRepeat;
+                    span.style.left = `${posX}px`;
+                    span.style.top = `${posY}px`;
+                    
+                    // Match video's organic delay
+                    span.style.animationDelay = `${count * 0.009}s`;
+                    
+                    canvas.appendChild(span);
+                }, count * 12); // Slightly faster overall spawn speed
+                
+                count++;
+            }
+        }
+    </script>
+</body>
+</html>
